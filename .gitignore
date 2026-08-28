@@ -1,0 +1,18 @@
+node_modules
+.next
+out
+build
+data/postgres
+
+# Netlify CLI
+.netlify
+.env
+.env.local
+.env*.local
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+coverage
+
+# Keep the data directory in version control, never the database itself.
+!data/.gitkeep

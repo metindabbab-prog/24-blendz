@@ -1,0 +1,39 @@
+# ---------------------------------------------------------------------------
+# 24 BLENDZ — Netlify deployment
+#
+# This site cannot be deployed by dragging a folder into Netlify. 15 of its 17
+# routes are dynamic (availability, booking, admin) and need a server, which on
+# Netlify means Functions. Only a build run by Netlify — from Git or from the
+# CLI — produces those. Connect the repository, or run `netlify deploy --build`.
+# ---------------------------------------------------------------------------
+
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  # Match the engines field in package.json.
+  NODE_VERSION = "22"
+  # Keep the build honest: a type error or a lint failure should fail the deploy
+  # rather than ship. (next build runs both.)
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# Turns the Next.js build into Netlify Functions + edge handlers. Without this
+# plugin the deploy publishes static files only, and every dynamic route — the
+# whole booking flow — returns a server error.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[functions]
+  # public/ is served by the CDN and is not bundled with the functions by
+  # default. src/lib/brand-asset.ts looks for a real logo file on disk, and the
+  # social card inlines it, so the functions need to be able to see it.
+  included_files = ["public/**"]
+
+# Booking and admin responses are personal and must never sit in a CDN cache.
+# next.config.ts sets the same header; this is the platform-level belt to that
+# braces, applied to the Function responses as they leave Netlify.
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store, max-age=0"
